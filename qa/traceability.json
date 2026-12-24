@@ -1,0 +1,85 @@
+{
+  "DNG-R001": [
+    "DNG-TC-010"
+  ],
+  "DNG-R002": [
+    "DNG-TC-001",
+    "DNG-TC-002",
+    "DNG-TC-009"
+  ],
+  "DNG-R003": [
+    "DNG-TC-001",
+    "DNG-TC-003",
+    "DNG-TC-009"
+  ],
+  "DNG-R004": [
+    "DNG-TC-001",
+    "DNG-TC-009",
+    "DNG-TC-010"
+  ],
+  "DNG-R005": [
+    "DNG-TC-001",
+    "DNG-TC-009",
+    "DNG-TC-010"
+  ],
+  "DNG-R006": [
+    "DNG-TC-001",
+    "DNG-TC-009",
+    "DNG-TC-010"
+  ],
+  "DNG-R007": [
+    "DNG-TC-004",
+    "DNG-TC-010"
+  ],
+  "DNG-R008": [
+    "DNG-TC-002",
+    "DNG-TC-005",
+    "DNG-TC-006",
+    "DNG-TC-008"
+  ],
+  "DNG-R009": [
+    "DNG-TC-003",
+    "DNG-TC-007"
+  ],
+  "DNG-R010": [
+    "DNG-TC-002",
+    "DNG-TC-003",
+    "DNG-TC-004",
+    "DNG-TC-005",
+    "DNG-TC-006",
+    "DNG-TC-007",
+    "DNG-TC-008",
+    "DNG-TC-010"
+  ],
+  "DNG-R011": [
+    "DNG-TC-002",
+    "DNG-TC-003",
+    "DNG-TC-004",
+    "DNG-TC-005",
+    "DNG-TC-006",
+    "DNG-TC-007",
+    "DNG-TC-008",
+    "DNG-TC-010"
+  ],
+  "DNG-R012": [
+    "DNG-TC-001",
+    "DNG-TC-009",
+    "DNG-TC-010"
+  ],
+  "DNG-R013": [
+    "DNG-TC-002",
+    "DNG-TC-003",
+    "DNG-TC-004",
+    "DNG-TC-005",
+    "DNG-TC-006",
+    "DNG-TC-007",
+    "DNG-TC-008",
+    "DNG-TC-010"
+  ],
+  "DNG-R014": [
+    "DNG-TC-005",
+    "DNG-TC-006",
+    "DNG-TC-007",
+    "DNG-TC-008"
+  ]
+}
