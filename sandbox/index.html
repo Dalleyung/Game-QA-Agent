@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>심연의 유적 | RPG QA Sandbox</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <main class="layout">
+    <header class="masthead">
+      <span class="crest" aria-hidden="true">✦</span>
+      <span>RPG QA Sandbox</span>
+    </header>
+
+    <section class="dungeon" aria-labelledby="dungeon-title">
+      <div class="hero">
+        <p class="eyebrow">던전 입장</p>
+        <h1 id="dungeon-title" data-testid="dungeon-name">심연의 유적</h1>
+        <p class="requirement">최소 레벨 <strong id="minimum-level" data-testid="minimum-level"></strong></p>
+      </div>
+
+      <dl class="stats">
+        <div><dt>캐릭터 레벨</dt><dd id="character-level" data-testid="character-level"></dd></div>
+        <div><dt>보유 골드</dt><dd><span id="player-gold" data-testid="player-gold"></span> <small>Gold</small></dd></div>
+        <div><dt>남은 입장 횟수</dt><dd><span id="remaining-entries" data-testid="remaining-entries"></span> <small>회</small></dd></div>
+        <div><dt>일일 최대 입장 횟수</dt><dd><span id="max-entries" data-testid="max-entries"></span> <small>회</small></dd></div>
+        <div><dt>입장 비용</dt><dd><span id="entry-cost" data-testid="entry-cost"></span> <small>Gold</small></dd></div>
+      </dl>
+
+      <div class="entry">
+        <button type="button" id="enter-dungeon" class="primary" data-testid="enter-dungeon">던전 입장</button>
+        <p id="entry-result" class="notice" role="status" data-testid="entry-result"></p>
+      </div>
+    </section>
+
+    <section class="qa" aria-labelledby="qa-title">
+      <div class="qa-heading">
+        <h2 id="qa-title" data-testid="qa-title">QA 테스트 설정</h2>
+        <p>설정을 적용하면 변경한 값으로 입장 조건을 확인할 수 있습니다.</p>
+      </div>
+      <form id="qa-form" data-testid="qa-form" novalidate>
+        <div class="fields">
+          <label>캐릭터 레벨
+            <input id="qa-level" data-testid="qa-level" type="number" min="0" step="1" required>
+          </label>
+          <label>보유 골드
+            <input id="qa-gold" data-testid="qa-gold" type="number" min="0" step="1" required>
+          </label>
+          <label>남은 입장 횟수
+            <input id="qa-remaining" data-testid="qa-remaining" type="number" min="0" step="1" required>
+          </label>
+        </div>
+        <div class="qa-actions">
+          <button type="submit" data-testid="apply-settings">설정 적용</button>
+          <button type="button" id="reset-data" data-testid="reset-data">기본값으로 초기화</button>
+        </div>
+        <p id="qa-result" class="notice" role="status" data-testid="qa-result"></p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
