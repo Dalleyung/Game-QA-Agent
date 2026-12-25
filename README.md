@@ -179,7 +179,13 @@ flowchart LR
     E --> F["CI 판정 및 Artifact 보존"]
 ```
 
-최초 Push 실행 결과: **Success**, 전체 CI 45초, Chromium 회귀 테스트 5.11초, 10 PASS / 0 FAIL / 0 SKIP / 0 Flaky. 실행 결과를 GitHub Actions의 Summary 및 Artifact로 확인할 수 있다.
+[최초 Push CI 상세 실행](https://github.com/Dalleyung/Game-QA-Agent/actions/runs/51735893877)은 **Success**로 완료됐다.
+
+- **전체 CI 소요 시간** 45초
+- **Chromium 회귀 테스트 소요 시간** 5.11초
+- **Chromium 실행 결과** 10 PASS / 0 FAIL / 0 SKIP / 0 Flaky
+
+실행 결과는 GitHub Actions의 Summary 및 Artifact에서 확인할 수 있다.
 
 ![GitHub Actions의 Game QA CI 성공 요약과 결과 Artifact](docs/images/ci-success.png)
 
@@ -200,7 +206,24 @@ npm ci
 npx playwright install chromium
 ```
 
-Linux에서 브라우저 실행 의존성 설치가 필요한 경우에는 `npx playwright install --with-deps chromium`을 사용한다.
+Windows PowerShell에서 실행 정책으로 `npm` 또는 `npx` 호출이 차단되면 설치 명령을 다음과 같이 실행한다.
+
+```powershell
+npm.cmd ci
+npx.cmd playwright install chromium
+```
+
+macOS와 Linux에서는 터미널에서 위 기본 설치 명령의 `npm`과 `npx`를 사용한다. Python 명령이 `python3`로 설치된 환경에서는 아래 예시의 `python`을 `python3`로 바꿔 실행한다. Linux에서 Chromium의 시스템 의존성 설치가 필요한 경우 `npx playwright install --with-deps chromium`을 사용한다.
+
+운영체제별 기본 검증 범위는 다음과 같다.
+
+| 환경 | 실행 범위와 확인된 검증 |
+| :--- | :--- |
+| Windows | 로컬 Python 단위 테스트와 Chromium 회귀 실행 기록이 있다. PowerShell에서 npm 명령이 차단될 때 사용할 명령은 위에 안내한다. |
+| Linux | Ubuntu GitHub Actions에서 Python 단위 테스트와 Chromium 전체 회귀를 실행했다. |
+| macOS | Python 표준 라이브러리, Git, Node.js 및 로컬 Playwright를 사용하는 기본 검증과 Python Orchestrator는 실행 가능한 구조다. macOS 실제 실행은 미검증이다. |
+
+Python Orchestrator는 Git과 로컬 Playwright를 직접 호출한다. 승인에 필요한 검수 보고서를 갖춘 상태에서 macOS와 Linux에서도 실행할 수 있는 구조이며, 두 환경에서 AI 검수부터 승인·영향 기반 실행까지 이어지는 전체 로컬 흐름은 미검증이다.
 
 ### 9-2. AI 없이 기본 검증 실행
 
@@ -220,9 +243,17 @@ python -m http.server 4173 --bind 127.0.0.1 --directory sandbox
 npx playwright test tests/game/dungeon-entry.spec.ts --project=chromium --workers=1 --retries=0
 ```
 
+Windows PowerShell에서 `npx` 호출이 차단되면 다음 명령으로 같은 테스트를 실행한다.
+
+```powershell
+npx.cmd playwright test tests/game/dungeon-entry.spec.ts --project=chromium --workers=1 --retries=0
+```
+
 현재 v1.1 게임 구현 기준으로 자동화 TC 10개를 실행할 수 있다.
 
 ### 9-3. 영향 기반 AI QA 워크플로우 실행
+
+Planner, Generator, Healer의 [현재 MCP 설정](.codex/agents/)은 Windows에서 `cmd /c npx playwright run-test-mcp-server`를 호출한다. macOS와 Linux에서 이 세 Agent를 사용하려면 각 MCP 실행 명령과 인자를 해당 환경에 맞게 별도로 설정해야 한다. macOS와 Linux에서 변경한 MCP 설정은 미검증이다.
 
 **1. 변경 감지**
 
