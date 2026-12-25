@@ -90,6 +90,10 @@ flowchart TD
 
 실제 게임 QA의 요구사항 변경 상황을 재현하기 위해 웹 기반 가상 RPG 던전 **심연의 유적**을 직접 구축했다.
 
+![심연의 유적 던전 입장 및 QA 테스트 설정 화면](docs/images/sandbox.png)
+
+*v1.1의 일일 최대·기본 잔여 횟수 5회와 레벨·골드·잔여 횟수를 변경하거나 초기화하는 QA 설정을 확인할 수 있다.*
+
 - 캐릭터 레벨, 보유 골드, 잔여 입장 횟수에 따른 입장 가능 여부 판단
 - 입장 성공 시 골드 및 잔여 횟수 차감
 - 입장 실패 시 자원 유지 및 실패 사유 표시
@@ -176,6 +180,10 @@ flowchart LR
 ```
 
 최초 Push 실행 결과: **Success**, 전체 CI 45초, Chromium 회귀 테스트 5.11초, 10 PASS / 0 FAIL / 0 SKIP / 0 Flaky. 실행 결과를 GitHub Actions의 Summary 및 Artifact로 확인할 수 있다.
+
+![GitHub Actions의 Game QA CI 성공 요약과 결과 Artifact](docs/images/ci-success.png)
+
+*Python 단위 테스트 성공, Chromium 회귀 테스트 10건 통과, 결과 Artifact 생성을 확인할 수 있다.*
 
 [워크플로우 실행 이력](https://github.com/Dalleyung/Game-QA-Agent/actions/workflows/playwright.yml)
 
