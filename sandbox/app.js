@@ -1,7 +1,7 @@
 'use strict';
 
 const MIN_LEVEL = 30;
-const MAX_DAILY_ENTRIES = 3;
+const MAX_DAILY_ENTRIES = 5;
 const ENTRY_COST = 100;
 const DEFAULT_STATE = Object.freeze({ level: 30, gold: 1000, remaining: MAX_DAILY_ENTRIES });
 

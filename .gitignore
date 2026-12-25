@@ -1,8 +1,58 @@
-
-# Playwright
+# Dependencies and Python caches
 node_modules/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Local QA evidence and temporary output
+/artifacts/
 /test-results/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+/.playwright-mcp/
+*.log
+*.tmp
+
+# Local environment and credentials
+.env
+.env.*
+.envrc
+.npmrc
+.pypirc
+.netrc
+.aws/
+.ssh/
+.secrets/
+secrets/
+secrets.json
+auth.json
+credentials.json
+credentials.local.*
+service-account*.json
+id_rsa
+id_ed25519
+*.pem
+*.key
+*.p12
+*.pfx
+*.kdbx
+
+# Publish only project agent definitions from Codex metadata
+/.codex/*
+!/.codex/agents/
+/.codex/agents/*
+!/.codex/agents/*.toml
+
+# Local scaffolding and unrelated Playwright exercises
+/specs/README.md
+/specs/todomvc-*.md
+/tests/example.spec.ts
+/tests/seed.spec.ts
+/tests/smoke.spec.ts
+/tests/generated/

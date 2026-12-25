@@ -1,0 +1,171 @@
+name: Game QA CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  game-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      QA_OUTPUT_DIR: artifacts/ci-${{ github.run_id }}-${{ github.run_attempt }}
+
+    steps:
+      - name: Check out Git history and tags
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Run Python unit tests
+        id: unit_tests
+        run: |
+          mkdir -p "$QA_OUTPUT_DIR"
+          python -B -m unittest discover -s qa -v 2>&1 | tee "$QA_OUTPUT_DIR/python-unittest.log"
+
+      - name: Detect requirement changes
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_CREATED: ${{ github.event.created }}
+        run: |
+          case "$GITHUB_EVENT_NAME" in
+            pull_request)
+              # The first parent of the checked-out PR merge commit is its base.
+              base="${PR_BASE_SHA:-HEAD^1}"
+              ;;
+            push)
+              if [[ "$PUSH_CREATED" == "true" || "$PUSH_BEFORE" =~ ^0+$ ]]; then
+                base=refs/tags/qa-v1.0
+              else
+                base="${PUSH_BEFORE:?Push event is missing its before SHA}"
+              fi
+              ;;
+            workflow_dispatch)
+              base=refs/tags/qa-v1.0
+              ;;
+            *)
+              echo "Unsupported GitHub event: $GITHUB_EVENT_NAME" >&2
+              exit 2
+              ;;
+          esac
+
+          python -B qa_agent.py detect --base="$base"
+          cp artifacts/impact-report.json artifacts/change-context.json "$QA_OUTPUT_DIR/"
+
+      - name: Install Playwright Chromium and dependencies
+        run: node node_modules/@playwright/test/cli.js install --with-deps chromium
+
+      - name: Start sandbox and run the full dungeon regression
+        id: regression
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ env.QA_OUTPUT_DIR }}/playwright.json
+        run: |
+          python -u -m http.server 4173 --bind 127.0.0.1 --directory sandbox > "$QA_OUTPUT_DIR/sandbox-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; wait "$server_pid" 2>/dev/null || true' EXIT
+
+          for attempt in {1..30}; do
+            if kill -0 "$server_pid" 2>/dev/null &&
+              curl --fail --silent --max-time 1 --output /dev/null http://127.0.0.1:4173/; then
+              break
+            fi
+            if ! kill -0 "$server_pid" 2>/dev/null || [[ "$attempt" -eq 30 ]]; then
+              echo "Sandbox server did not become ready on port 4173." >&2
+              cat "$QA_OUTPUT_DIR/sandbox-server.log" >&2
+              exit 1
+            fi
+            sleep 1
+          done
+
+          node node_modules/@playwright/test/cli.js test 'tests/game/dungeon-entry\.spec\.ts$' \
+            --project=chromium --workers=1 --retries=0 --reporter=json \
+            --trace=retain-on-failure --output="$QA_OUTPUT_DIR/test-results"
+
+      - name: Validate regression results and write the QA run summary
+        if: ${{ always() }}
+        env:
+          UNIT_TEST_OUTCOME: ${{ steps.unit_tests.outcome }}
+          REGRESSION_OUTCOME: ${{ steps.regression.outcome }}
+        run: |
+          python -B - <<'PY'
+          import os
+          from pathlib import Path
+
+          from qa.run_regression import RunError, TC_ID, analyze_report, read_ids, read_object
+
+          outcome = os.environ["REGRESSION_OUTCOME"] or "not run"
+          lines = [
+              "## Game QA CI",
+              "",
+              f"- Python unit tests: {os.environ['UNIT_TEST_OUTCOME'] or 'not run'}",
+              f"- Chromium regression: {outcome}",
+          ]
+          report_path = Path(os.environ["QA_OUTPUT_DIR"]) / "playwright.json"
+          result = {}
+          validation_status = 2
+          try:
+              traceability = read_object(Path("qa/traceability.json"))
+              expected = sorted(set().union(*(
+                  read_ids(tc_ids, TC_ID, f"traceability.json.{rule_id}")
+                  for rule_id, tc_ids in traceability.items()
+              )))
+              if len(expected) != 10:
+                  raise RunError(f"Expected 10 unique traced TC IDs, found {len(expected)}.")
+              validation_status = analyze_report(
+                  read_object(report_path), expected, 0 if outcome == "success" else 1, result
+              )
+          except RunError as error:
+              lines += ["", "Playwright results could not be validated."]
+              print(error)
+          else:
+              lines += ["", "| Metric | Count |", "| --- | ---: |"]
+              lines.append(f"| Expected TC IDs | {len(expected)} |")
+              lines.append(f"| Total | {result['total_tests']} |")
+              lines.extend(f"| {label} | {count} |" for label, count in result["counts"].items())
+              lines.append(f"| Duration (s) | {result['duration_ms'] / 1000:.2f} |")
+              for field in ("missing_tc_ids", "unexpected_tc_ids", "duplicate_tc_ids"):
+                  if result[field]:
+                      label = field.removesuffix("_tc_ids").capitalize()
+                      lines.append(f"- {label} TC IDs: {', '.join(result[field])}")
+              for error in result["errors"]:
+                  print(error)
+
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as summary:
+              summary.write("\n".join(lines) + "\n")
+          if outcome == "success" and validation_status != 0:
+              raise SystemExit(validation_status)
+          PY
+
+      - name: Upload QA reports and evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: game-qa-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.QA_OUTPUT_DIR }}/
+          if-no-files-found: warn
+          retention-days: 30
